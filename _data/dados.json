@@ -1,0 +1,47 @@
+{
+    "trofeu_3d_embed": "<div class=\"model-placeholder\"><p>Nenhum modelo 3D adicionado. Adicione o código no painel de controle.</p><span class=\"icon-3d\">✨</span></div>",
+    "trofeus": [
+        {
+            "titulo": "Série C",
+            "ano": "2021/22",
+            "icone": "🥇"
+        },
+        {
+            "titulo": "Campeonato Carioca",
+            "ano": "2021/22",
+            "icone": "🏆"
+        }
+    ],
+    "maioresArtilheiros": [
+        {
+            "nome": "Fábio Silva",
+            "camisa": "#9",
+            "nacionalidade": "Português",
+            "gols": 64
+        },
+        {
+            "nome": "Højlund",
+            "camisa": "#99",
+            "nacionalidade": "Dinamarca",
+            "gols": 33
+        }
+    ],
+    "temporadas": [
+        {
+            "nome": "Temporada 21/22",
+            "vitorias": 30,
+            "empates": 10,
+            "derrotas": 5,
+            "golsPro": 95,
+            "golsContra": 25
+        },
+        {
+            "nome": "Temporada 22/23",
+            "vitorias": 25,
+            "empates": 8,
+            "derrotas": 7,
+            "golsPro": 80,
+            "golsContra": 30
+        }
+    ]
+}

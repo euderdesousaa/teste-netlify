@@ -1,0 +1,55 @@
+backend:
+  name: git-gateway
+  branch: main # ou master, dependendo do seu repositório Git
+
+media_folder: "assets/uploads" # Pasta para uploads de imagens, se precisar no futuro
+public_folder: "/assets/uploads"
+
+collections:
+  - name: "geral"
+    label: "Conteúdo do Site"
+    files:
+      - file: "_data/dados.json"
+        label: "Informações Gerais do Site"
+        name: "dados"
+        fields:
+          - {
+              label: "Código do Troféu 3D",
+              name: "trofeu_3d_embed",
+              widget: "text",
+              required: false,
+              hint: "Cole aqui o código HTML completo (<iframe>, <script>, etc.) do seu modelo 3D.",
+            }
+          - label: "Troféus"
+            name: "trofeus"
+            widget: "list"
+            fields:
+              - { label: "Título", name: "titulo", widget: "string" }
+              - { label: "Ano", name: "ano", widget: "string" }
+              - { label: "Ícone (Ex: 🏆, 🥇)", name: "icone", widget: "string" }
+          - label: "Maiores Artilheiros"
+            name: "maioresArtilheiros"
+            widget: "list"
+            fields:
+              - { label: "Nome do Jogador", name: "nome", widget: "string" }
+              - { label: "Número da Camisa", name: "camisa", widget: "string" }
+              - {
+                  label: "Nacionalidade",
+                  name: "nacionalidade",
+                  widget: "string",
+                }
+              - { label: "Total de Gols", name: "gols", widget: "number" }
+          - label: "Temporadas"
+            name: "temporadas"
+            widget: "list"
+            fields:
+              - {
+                  label: "Nome da Temporada (Ex: Temporada 24/25)",
+                  name: "nome",
+                  widget: "string",
+                }
+              - { label: "Vitórias", name: "vitorias", widget: "number" }
+              - { label: "Empates", name: "empates", widget: "number" }
+              - { label: "Derrotas", name: "derrotas", widget: "number" }
+              - { label: "Gols Pró", name: "golsPro", widget: "number" }
+              - { label: "Gols Contra", name: "golsContra", widget: "number" }

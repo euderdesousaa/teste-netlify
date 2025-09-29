@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diego - Perfil de Treinador</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="hero">
+        <div class="container">
+            <h1>Diego</h1>
+            <p class="tagline">Treinador de Futebol - Paixão, Estratégia e Desenvolvimento</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <section id="perfil" class="section-card">
+            <h2 class="section-title">Perfil do Técnico</h2>
+            <div class="content-wrapper">
+                <div class="profile-image">
+                    <img src="https://via.placeholder.com/150/007bff/FFFFFF?text=Sua+Foto" alt="Foto do Treinador Diego">
+                </div>
+                <div class="profile-text">
+                    <p>Com uma filosofia de trabalho focada na **excelência tática** e no **desenvolvimento humano**, construo equipes que não apenas vencem, mas que também inspiram. Minha paixão pelo futebol se traduz em estratégias inovadoras e na formação de atletas de alto nível. Cada temporada é um novo desafio para superar limites e gravar novas conquistas na história do esporte.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="trofeus" class="section-card trophy-section">
+            <h2 class="section-title">🏆 Sala de Troféus</h2>
+            <div class="trophy-content">
+                <div class="trophy-list">
+                    <h3 class="subsection-title">Minhas Conquistas</h3>
+                    <div id="lista-trofeus"></div>
+                </div>
+                <div class="trophy-3d-viewer">
+                    <h3 class="subsection-title">Troféu em Destaque</h3>
+                    <div id="modelo-3d-container">
+                        </div>
+                </div>
+            </div>
+        </section>
+        
+        <section id="estatisticas" class="section-card">
+            <h2 class="section-title">📊 Estatísticas da Carreira</h2>
+            <div class="season-selector">
+                <label for="season-select">Ver Temporada:</label>
+                <select id="season-select" onchange="atualizarGraficos(this.value)"></select>
+            </div>
+            <div class="charts-grid">
+                <div class="chart-box">
+                    <h3 class="chart-title">Desempenho Geral</h3>
+                    <canvas id="desempenhoGeralChart"></canvas>
+                </div>
+                <div class="chart-box">
+                    <h3 class="chart-title">Gols na Temporada</h3>
+                    <canvas id="golsChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section id="talentos" class="section-card">
+            <h2 class="section-title">🌟 Maiores Talentos & Artilheiros</h2>
+            <p class="section-description">Atletas que brilharam e alcançaram marcas históricas sob meu comando, demonstrando o impacto do trabalho da equipe técnica.</p>
+            <div id="lista-artilheiros" class="players-grid"></div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 Diego - Treinador de Futebol. Todos os direitos reservados.</p>
+        </div>
+    </footer>
+
+    <script>
+    // ----- SCRIPT MODIFICADO PARA LER DADOS DO JSON -----
+    let dadosGlobais; // Variável para armazenar os dados carregados
+    let desempenhoGeralChart;
+    let golsChart;
+
+    // Função para buscar e carregar os dados do arquivo JSON
+    async function carregarDados() {
+        try {
+            const response = await fetch('/_data/dados.json');
+            if (!response.ok) {
+                throw new Error('Falha ao carregar os dados.');
+            }
+            dadosGlobais = await response.json();
+            
+            // Após carregar, popular todas as seções do site
+            popularModelo3D();
+            popularTrofeus();
+            popularArtilheiros();
+            popularTemporadas();
+            atualizarGraficos(0); // Mostra a primeira temporada por padrão
+
+        } catch (error) {
+            console.error("Erro ao buscar dados:", error);
+            // Você pode adicionar uma mensagem de erro no site aqui
+        }
+    }
+    
+    function popularModelo3D() {
+        const container = document.getElementById('modelo-3d-container');
+        if (dadosGlobais.trofeu_3d_embed) {
+            container.innerHTML = dadosGlobais.trofeu_3d_embed;
+        }
+    }
+
+    function popularTrofeus() {
+        const container = document.getElementById('lista-trofeus');
+        container.innerHTML = '';
+        dadosGlobais.trofeus.forEach(trofeu => {
+            const item = document.createElement('div');
+            item.className = 'trophy-item';
+            item.innerHTML = `<span class="trophy-icon">${trofeu.icone}</span><div class="trophy-info"><h4>${trofeu.titulo}</h4><p>${trofeu.ano}</p></div>`;
+            container.appendChild(item);
+        });
+    }
+
+    function popularArtilheiros() {
+        const container = document.getElementById('lista-artilheiros');
+        container.innerHTML = '';
+        dadosGlobais.maioresArtilheiros.forEach(jogador => {
+            const item = document.createElement('div');
+            item.className = 'player-card';
+            item.innerHTML = `<p class="player-name">${jogador.nome}</p><p class="player-details">${jogador.camisa} | ${jogador.nacionalidade}</p><p class="player-goals">${jogador.gols} gols</p>`;
+            container.appendChild(item);
+        });
+    }
+
+    function popularTemporadas() {
+        const select = document.getElementById('season-select');
+        select.innerHTML = '';
+        dadosGlobais.temporadas.forEach((temporada, index) => {
+            const option = document.createElement('option');
+            option.value = index;
+            option.textContent = temporada.nome;
+            select.appendChild(option);
+        });
+    }
+
+    function criarGraficos(index) {
+        const temporada = dadosGlobais.temporadas[index];
+        const ctxDesempenho = document.getElementById('desempenhoGeralChart').getContext('2d');
+        const ctxGols = document.getElementById('golsChart').getContext('2d');
+
+        desempenhoGeralChart = new Chart(ctxDesempenho, {
+            type: 'doughnut',
+            data: { labels: ['Vitórias', 'Empates', 'Derrotas'], datasets: [{ data: [temporada.vitorias, temporada.empates, temporada.derrotas], backgroundColor: ['#4CAF50', '#FFC107', '#E53935'], hoverOffset: 8, borderWidth: 0 }] },
+            options: { responsive: true, maintainAspectRatio: false, animation: { animateScale: true, animateRotate: true, duration: 1200 }, plugins: { legend: { position: 'bottom', labels: { color: '#333' } } } }
+        });
+
+        golsChart = new Chart(ctxGols, {
+            type: 'bar',
+            data: { labels: ['Gols Marcados', 'Gols Sofridos'], datasets: [{ data: [temporada.golsPro, temporada.golsContra], backgroundColor: ['#007bff', '#6c757d'], borderWidth: 1 }] },
+            options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } }, x: { grid: { display: false } } }, animation: { duration: 1200, easing: 'easeInOutQuart' }, plugins: { legend: { display: false } } }
+        });
+    }
+
+    function atualizarGraficos(index) {
+        if (desempenhoGeralChart) desempenhoGeralChart.destroy();
+        if (golsChart) golsChart.destroy();
+        criarGraficos(index);
+    }
+    
+    // Inicialização do site
+    document.addEventListener('DOMContentLoaded', carregarDados);
+    </script>
+</body>
+</html>
